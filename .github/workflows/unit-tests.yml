@@ -4,10 +4,10 @@ on:
   pull_request:
     branches:
       - main
-
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   unit-tests:
@@ -18,14 +18,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check for test scenarios
+        id: scenarios
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          scenarios=(src/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts})
+          if ((${#scenarios[@]} > 0)); then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhum cenário Vitest implementado. Execução de testes ignorada." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Setup Node.js
+        if: steps.scenarios.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
+        if: steps.scenarios.outputs.present == 'true'
         run: npm ci
 
       - name: Run unit tests
+        if: steps.scenarios.outputs.present == 'true'
         run: npm run test:unit

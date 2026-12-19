@@ -1,19 +1,34 @@
 export function validarCpf(valor) {
   if (!valor) return false;
 
-  const cpf = normalizarCpf(valor);
+  const entrada = String(valor).trim();
 
-  if (!/^\d{11}$/.test(cpf)) return false;
+  // Aceita somente CPF com máscara correta ou sem máscara
+  const formatoValido = /^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/;
+
+  if (!formatoValido.test(entrada)) return false;
+
+  const cpf = normalizarCpf(entrada);
+
   if (/^(\d)\1{10}$/.test(cpf)) return false;
 
   const primeiroDigito = calcularDigitoCpf(cpf.slice(0, 9), 10);
   const segundoDigito = calcularDigitoCpf(cpf.slice(0, 10), 11);
 
-  return cpf[9] === String(primeiroDigito) && cpf[10] === String(segundoDigito);
+  return (
+    cpf[9] === String(primeiroDigito) &&
+    cpf[10] === String(segundoDigito)
+  );
 }
 
 export function gerarCpf(formatado = true) {
   const base = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
+
+  // Uma base uniforme produz um CPF repetido. Corrige antes de calcular os DVs,
+  // sem depender de novos sorteios para terminar a geração.
+  if (base.every((digito) => digito === base[0])) {
+    base[8] = (base[8] + 1) % 10;
+  }
 
   const d1 = calcularDigitoCpf(base.join(""), 10);
   const d2 = calcularDigitoCpf(base.join("") + d1, 11);

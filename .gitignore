@@ -50,3 +50,6 @@ next-env.d.ts
 
 # project local config
 config/theme/core-theme.ts
+
+# local reports
+/RELATORIO_LABORATORIO.md

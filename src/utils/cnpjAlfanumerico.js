@@ -1,13 +1,15 @@
 export function validarCnpjAlfanumerico(valor) {
   if (!valor) return false;
 
-  const cnpj = normalizarCnpjAlfanumerico(valor);
+  const entrada = String(valor).trim();
 
   // Formato esperado:
   // 12 primeiros caracteres alfanuméricos + 2 dígitos verificadores numéricos.
-  if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(cnpj)) {
+  if (!/^([A-Z0-9]{12}\d{2}|[A-Z0-9]{2}\.[A-Z0-9]{3}\.[A-Z0-9]{3}\/[A-Z0-9]{4}-\d{2})$/i.test(entrada)) {
     return false;
   }
+
+  const cnpj = normalizarCnpjAlfanumerico(entrada);
 
   // Evita sequências repetidas, como:
   // 00000000000000, AAAAAAAAAAAAAA, 11111111111111.
@@ -28,10 +30,17 @@ export function validarCnpjAlfanumerico(valor) {
 
 export function gerarCnpjAlfanumerico(formatado = true) {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const base = Array.from(
+  const caracteres = Array.from(
     { length: 12 },
     () => chars[Math.floor(Math.random() * chars.length)]
-  ).join("");
+  );
+
+  // Corrige a base sem sortear novamente, mesmo se a fonte aleatória for constante.
+  if (!caracteres.some((caractere) => /[A-Z]/.test(caractere))) {
+    caracteres[0] = "A";
+  }
+
+  const base = caracteres.join("");
 
   const d1 = calcularDigitoVerificador(base);
   const d2 = calcularDigitoVerificador(base + d1);

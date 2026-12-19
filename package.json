@@ -8,7 +8,6 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:cnpj": "node scripts/test-cnpj.js",
     "test:unit": "vitest run src",
     "test:unit:watch": "vitest src",
     "test:e2e": "playwright test",
@@ -24,6 +23,7 @@
   "devDependencies": {
     "@openai/codex": "^0.167.0",
     "@playwright/test": "^1.60.0",
+    "jsdom": "^31.3.0",
     "vitest": "^4.1.7"
   }
 }

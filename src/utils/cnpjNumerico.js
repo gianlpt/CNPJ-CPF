@@ -3,9 +3,13 @@
 export function validarCnpjNumerico(valor) {
   if (!valor) return false;
 
-  const cnpj = normalizarCnpjNumerico(valor);
+  const entrada = String(valor).trim();
 
-  if (!/^\d{14}$/.test(cnpj)) return false;
+  if (!/^(\d{14}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/.test(entrada)) {
+    return false;
+  }
+
+  const cnpj = normalizarCnpjNumerico(entrada);
   if (/^(\d)\1{13}$/.test(cnpj)) return false;
 
   const d1 = calcularDigito(
