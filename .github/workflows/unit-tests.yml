@@ -1,7 +1,12 @@
 name: Unit Tests
 
 on:
-  # Gatilhos push/pull_request pausados durante o início do laboratório.
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
