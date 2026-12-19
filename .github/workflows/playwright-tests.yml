@@ -1,13 +1,8 @@
 name: Playwright Tests
 
 on:
-  pull_request:
-    branches:
-      - main
-
-  push:
-    branches:
-      - main
+  # Gatilhos push/pull_request pausados durante o início do laboratório.
+  workflow_dispatch:
 
 jobs:
   playwright-tests:
@@ -20,24 +15,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check for test scenarios
+        id: scenarios
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          scenarios=(tests/e2e/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts})
+          if ((${#scenarios[@]} > 0)); then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhum cenário Playwright implementado. Execução de testes ignorada." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Setup Node.js
+        if: steps.scenarios.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
+        if: steps.scenarios.outputs.present == 'true'
         run: npm ci
 
       - name: Install Playwright browsers
+        if: steps.scenarios.outputs.present == 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
+        if: steps.scenarios.outputs.present == 'true'
         run: npm run test:e2e
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scenarios.outputs.present == 'true'
         with:
           name: playwright-report
           path: playwright-report/
@@ -45,7 +57,7 @@ jobs:
 
       - name: Upload Playwright failure evidence
         uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() && steps.scenarios.outputs.present == 'true'
         with:
           name: playwright-test-results
           path: test-results/

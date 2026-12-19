@@ -28,6 +28,7 @@ const GERADORES = [
 ];
 
 function limparDocumento(valor) {
+  // Usado somente para identificar o tipo; a validação recebe a entrada original.
   return valor.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
 }
 
@@ -46,21 +47,21 @@ function identificarDocumento(valor) {
   if (/^\d{11}$/.test(documento)) {
     modelosPossiveis.push({
       tipo: "CPF",
-      valido: validarCpf(documento),
+      valido: validarCpf(valor),
     });
   }
 
   if (/^\d{14}$/.test(documento)) {
     modelosPossiveis.push({
       tipo: "CNPJ numérico",
-      valido: validarCnpjNumerico(documento),
+      valido: validarCnpjNumerico(valor),
     });
   }
 
   if (/^[A-Z0-9]{14}$/.test(documento) && /[A-Z]/.test(documento)) {
     modelosPossiveis.push({
       tipo: "CNPJ alfanumérico",
-      valido: validarCnpjAlfanumerico(documento),
+      valido: validarCnpjAlfanumerico(valor),
     });
   }
 
@@ -93,10 +94,11 @@ export default function App() {
   const [resultado, setResultado] = useState(null);
   const [gerado, setGerado] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  const [erroCopia, setErroCopia] = useState(false);
   const [usarMascara, setUsarMascara] = useState(true);
 
   function handleChange(event) {
-    setValor(event.target.value.toUpperCase());
+    setValor(event.target.value.replace(/[a-z]/g, (letra) => letra.toUpperCase()));
     setResultado(null);
   }
 
@@ -113,14 +115,26 @@ export default function App() {
     });
 
     setCopiado(false);
+    setErroCopia(false);
     setResultado(null);
   }
 
   async function handleCopiarGerado() {
     if (!gerado?.valor) return;
 
-    await navigator.clipboard.writeText(gerado.valor);
-    setCopiado(true);
+    setCopiado(false);
+    setErroCopia(false);
+
+    try {
+      if (typeof navigator.clipboard?.writeText !== "function") {
+        throw new Error("Área de transferência indisponível");
+      }
+
+      await navigator.clipboard.writeText(gerado.valor);
+      setCopiado(true);
+    } catch {
+      setErroCopia(true);
+    }
   }
 
   const temErro = resultado?.status === "erro";
@@ -245,6 +259,11 @@ export default function App() {
                 {copiado ? "Copiado" : "Copiar"}
               </button>
             </div>
+          )}
+          {erroCopia && (
+            <p className="feedback feedback-error" role="alert">
+              Não foi possível copiar. Selecione o documento acima e copie manualmente.
+            </p>
           )}
         </section>
       </section>
